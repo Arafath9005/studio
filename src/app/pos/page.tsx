@@ -1,7 +1,6 @@
-
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { SidebarNav } from '@/components/dashboard/SidebarNav';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Input } from '@/components/ui/input';
@@ -35,15 +34,19 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { Product, CartItem, PaymentMethod } from '@/lib/types';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-// Mock Products
+// Helper to get image by ID
+const getPlaceholder = (id: string) => PlaceHolderImages.find(img => img.id === id) || PlaceHolderImages[0];
+
+// Mock Products using placeholders
 const mockProducts: Product[] = [
-  { id: '1', name: 'iPhone 15 Pro Max', sku: 'IP15PM-256-BLK', price: 1199, stock: 5, category: 'Phones', requiresSerial: true, reorderLevel: 2, syncStatus: 'synced', image: 'https://picsum.photos/seed/phone1/100/100' },
-  { id: '2', name: 'Samsung S24 Ultra', sku: 'SSG-S24U-TIT', price: 1299, stock: 3, category: 'Phones', requiresSerial: true, reorderLevel: 1, syncStatus: 'synced', image: 'https://picsum.photos/seed/phone2/100/100' },
-  { id: '3', name: 'MacBook Air M3', sku: 'MBA-M3-13-8-256', price: 1099, stock: 8, category: 'Laptops', requiresSerial: true, reorderLevel: 3, syncStatus: 'synced', image: 'https://picsum.photos/seed/lap1/100/100' },
-  { id: '4', name: 'AirPods Pro 2', sku: 'APP2-WHT', price: 249, stock: 15, category: 'Audio', requiresSerial: true, reorderLevel: 5, syncStatus: 'synced', image: 'https://picsum.photos/seed/pod1/100/100' },
-  { id: '5', name: 'Phone Screen Protector', sku: 'SP-UNI-GL', price: 15, stock: 100, category: 'Accessories', requiresSerial: false, reorderLevel: 20, syncStatus: 'synced', image: 'https://picsum.photos/seed/acc1/100/100' },
-  { id: '6', name: '65W GaN Charger', sku: 'CHRG-65W-BLK', price: 45, stock: 25, category: 'Accessories', requiresSerial: false, reorderLevel: 5, syncStatus: 'synced', image: 'https://picsum.photos/seed/acc2/100/100' },
+  { id: '1', name: 'iPhone 15 Pro Max', sku: 'IP15PM-256-BLK', price: 1199, stock: 5, category: 'Phones', requiresSerial: true, reorderLevel: 2, syncStatus: 'synced', image: getPlaceholder('product-phone').imageUrl },
+  { id: '2', name: 'Samsung S24 Ultra', sku: 'SSG-S24U-TIT', price: 1299, stock: 3, category: 'Phones', requiresSerial: true, reorderLevel: 1, syncStatus: 'synced', image: getPlaceholder('product-phone').imageUrl },
+  { id: '3', name: 'MacBook Air M3', sku: 'MBA-M3-13-8-256', price: 1099, stock: 8, category: 'Laptops', requiresSerial: true, reorderLevel: 3, syncStatus: 'synced', image: getPlaceholder('product-laptop').imageUrl },
+  { id: '4', name: 'AirPods Pro 2', sku: 'APP2-WHT', price: 249, stock: 15, category: 'Audio', requiresSerial: true, reorderLevel: 5, syncStatus: 'synced', image: getPlaceholder('product-tablet').imageUrl },
+  { id: '5', name: 'Phone Screen Protector', sku: 'SP-UNI-GL', price: 15, stock: 100, category: 'Accessories', requiresSerial: false, reorderLevel: 20, syncStatus: 'synced', image: getPlaceholder('product-phone').imageUrl },
+  { id: '6', name: '65W GaN Charger', sku: 'CHRG-65W-BLK', price: 45, stock: 25, category: 'Accessories', requiresSerial: false, reorderLevel: 5, syncStatus: 'synced', image: getPlaceholder('product-laptop').imageUrl },
 ];
 
 export default function POSPage() {
@@ -63,7 +66,7 @@ export default function POSPage() {
   );
 
   const subtotal = cart.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
-  const tax = subtotal * 0.15; // 15% VAT example
+  const tax = subtotal * 0.15;
   const total = subtotal + tax;
 
   const addToCart = (product: Product) => {
@@ -130,7 +133,6 @@ export default function POSPage() {
     <div className="flex h-screen bg-background overflow-hidden">
       <SidebarNav />
       <SidebarInset className="flex flex-col md:flex-row overflow-hidden">
-        {/* Product Grid Area */}
         <div className="flex-1 flex flex-col min-w-0 border-r overflow-hidden">
           <header className="h-16 flex items-center justify-between px-6 border-b bg-card">
             <div className="flex items-center gap-4 flex-1">
@@ -163,43 +165,46 @@ export default function POSPage() {
 
           <ScrollArea className="flex-1 p-6">
             <div className="pos-grid">
-              {filteredProducts.map(product => (
-                <Card 
-                  key={product.id} 
-                  className="group cursor-pointer hover:border-primary/50 hover:shadow-md transition-all overflow-hidden"
-                  onClick={() => addToCart(product)}
-                >
-                  <CardContent className="p-0">
-                    <div className="aspect-square relative overflow-hidden bg-muted">
-                      <Image 
-                        src={product.image || ''} 
-                        alt={product.name} 
-                        width={200} 
-                        height={200}
-                        className="object-cover group-hover:scale-105 transition-transform"
-                      />
-                      {product.stock < 5 && (
-                        <Badge variant="destructive" className="absolute top-2 right-2 text-[10px] h-5">Low Stock</Badge>
-                      )}
-                    </div>
-                    <div className="p-3">
-                      <h3 className="font-medium text-sm line-clamp-1">{product.name}</h3>
-                      <p className="text-xs text-muted-foreground mt-0.5">{product.sku}</p>
-                      <div className="mt-3 flex items-center justify-between">
-                        <span className="font-bold text-primary">${product.price.toFixed(2)}</span>
-                        <div className="w-7 h-7 bg-primary/10 rounded-full flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                          <Plus className="h-4 w-4" />
+              {filteredProducts.map(product => {
+                const imgData = PlaceHolderImages.find(img => img.imageUrl === product.image) || PlaceHolderImages[0];
+                return (
+                  <Card 
+                    key={product.id} 
+                    className="group cursor-pointer hover:border-primary/50 hover:shadow-md transition-all overflow-hidden"
+                    onClick={() => addToCart(product)}
+                  >
+                    <CardContent className="p-0">
+                      <div className="aspect-square relative overflow-hidden bg-muted">
+                        <Image 
+                          src={product.image || imgData.imageUrl} 
+                          alt={product.name} 
+                          width={200} 
+                          height={200}
+                          data-ai-hint={imgData.imageHint}
+                          className="object-cover group-hover:scale-105 transition-transform"
+                        />
+                        {product.stock < 5 && (
+                          <Badge variant="destructive" className="absolute top-2 right-2 text-[10px] h-5">Low Stock</Badge>
+                        )}
+                      </div>
+                      <div className="p-3">
+                        <h3 className="font-medium text-sm line-clamp-1">{product.name}</h3>
+                        <p className="text-xs text-muted-foreground mt-0.5">{product.sku}</p>
+                        <div className="mt-3 flex items-center justify-between">
+                          <span className="font-bold text-primary">${product.price.toFixed(2)}</span>
+                          <div className="w-7 h-7 bg-primary/10 rounded-full flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                            <Plus className="h-4 w-4" />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           </ScrollArea>
         </div>
 
-        {/* Cart/Checkout Area */}
         <div className="w-full md:w-[400px] flex flex-col bg-card border-l shadow-2xl relative">
           <header className="h-16 flex items-center justify-between px-4 border-b">
             <h2 className="font-bold flex items-center gap-2">
@@ -348,7 +353,6 @@ export default function POSPage() {
           </div>
         </div>
 
-        {/* Serial Number / Warranty Dialog */}
         <Dialog open={!!selectedProduct} onOpenChange={() => setSelectedProduct(null)}>
           <DialogContent className="max-w-sm">
             <DialogHeader>

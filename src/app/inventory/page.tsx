@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -21,7 +20,8 @@ import {
   MoreHorizontal, 
   AlertCircle,
   Package,
-  CheckCircle2
+  CheckCircle2,
+  XCircle
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -141,15 +141,22 @@ export default function InventoryPage() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      {item.syncStatus === 'synced' ? (
+                      {item.syncStatus === 'synced' && (
                         <div className="flex items-center gap-1 text-[10px] text-accent font-bold uppercase">
                           <CheckCircle2 className="h-3 w-3" />
                           Synced
                         </div>
-                      ) : (
+                      )}
+                      {item.syncStatus === 'pending' && (
                         <div className="flex items-center gap-1 text-[10px] text-orange-500 font-bold uppercase">
                           <RefreshCw className="h-3 w-3" />
                           Pending
+                        </div>
+                      )}
+                      {item.syncStatus === 'failed' && (
+                        <div className="flex items-center gap-1 text-[10px] text-destructive font-bold uppercase">
+                          <XCircle className="h-3 w-3" />
+                          Failed
                         </div>
                       )}
                     </TableCell>
