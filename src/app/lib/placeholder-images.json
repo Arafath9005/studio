@@ -1,0 +1,29 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "product-phone",
+      "description": "Smart Phone",
+      "imageUrl": "https://picsum.photos/seed/phone/400/400",
+      "imageHint": "smartphone mobile"
+    },
+    {
+      "id": "product-laptop",
+      "description": "Laptop Computer",
+      "imageUrl": "https://picsum.photos/seed/laptop/400/400",
+      "imageHint": "laptop computer"
+    },
+    {
+      "id": "product-tablet",
+      "description": "Tablet Device",
+      "imageUrl": "https://picsum.photos/seed/tablet/400/400",
+      "imageHint": "tablet ipad"
+    },
+    {
+      "id": "user-avatar",
+      "description": "User Avatar",
+      "imageUrl": "https://picsum.photos/seed/user/100/100",
+      "imageHint": "user profile"
+    }
+  ]
+}
